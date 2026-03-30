@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LBC – Saison 2025/26</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a0f1e;
+    --blue: #0d2461;
+    --mid: #1a3a8a;
+    --gold: #e8b84b;
+    --gold-light: #f5d68a;
+    --white: #f0f4ff;
+    --muted: #7a8fb5;
+    --red: #e84b4b;
+    --green: #4be878;
+    --draw: #e8b84b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 60px 80px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 80% 50%, rgba(13,36,97,0.6) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 10% 80%, rgba(232,184,75,0.08) 0%, transparent 60%);
+  }
+
+  .hero-bg-number {
+    position: absolute;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(200px, 35vw, 500px);
+    color: rgba(13,36,97,0.5);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .season-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+
+  .club-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 110px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.25s;
+  }
+
+  .club-name span { color: var(--gold); }
+
+  .division-tag {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    padding: 5px 16px;
+    margin-bottom: 60px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.4s;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 60px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.6s;
+  }
+
+  .hero-stat { }
+  .hero-stat .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    line-height: 1;
+    color: var(--gold);
+  }
+  .hero-stat .num sup {
+    font-size: 36px;
+    vertical-align: super;
+    color: var(--white);
+  }
+  .hero-stat .label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .hero-divider {
+    width: 1px;
+    background: rgba(255,255,255,0.1);
+    align-self: stretch;
+  }
+
+  /* GRID LAYOUT */
+  .page {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 60px 100px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 5px;
+    color: var(--gold);
+    margin-bottom: 30px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(232,184,75,0.25);
+  }
+
+  /* RÉSULTATS GRID */
+  .results-section { margin-bottom: 80px; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+
+  .result-dot {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    position: relative;
+    cursor: default;
+    transition: transform 0.2s;
+  }
+  .result-dot:hover { transform: scale(1.3); }
+  .result-dot:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1a2e;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white);
+    font-size: 10px;
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 3px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .result-dot.win { background: var(--green); }
+  .result-dot.draw { background: var(--draw); }
+  .result-dot.loss { background: var(--red); }
+
+  .results-legend {
+    display: flex;
+    gap: 20px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* BIG STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    margin-bottom: 80px;
+  }
+
+  .stat-card {
+    background: var(--blue);
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+  }
+
+  .stat-card .big {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    line-height: 1;
+    color: var(--white);
+  }
+  .stat-card .big.positive { color: var(--green); }
+  .stat-card .big.negative { color: var(--red); }
+
+  .stat-card .sub {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* TWO COLUMNS */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 80px;
+  }
+
+  /* PERFORMERS */
+  .performer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .performer:last-child { border-bottom: none; }
+
+  .performer-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .performer-info { flex: 1; }
+  .performer-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .performer-detail {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .performer-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--gold-light);
+  }
+  .performer-unit {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    letter-spacing: 2px;
+  }
+
+  /* TRANSFERS */
+  .transfer-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .transfer-row:last-child { border-bottom: none; }
+  .transfer-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .badge-free { background: rgba(75,232,120,0.15); color: var(--green); }
+  .badge-loan { background: rgba(232,184,75,0.15); color: var(--gold); }
+
+  .transfer-name {
+    font-weight: 600;
+    font-size: 14px;
+    flex: 1;
+  }
+  .transfer-from {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  /* COUPE */
+  .cup-journey {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin-bottom: 80px;
+  }
+  .cup-step {
+    flex: 1;
+    text-align: center;
+    padding: 20px 10px;
+    position: relative;
+  }
+  .cup-step::after {
+    content: '→';
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 18px;
+  }
+  .cup-step:last-child::after { display: none; }
+  .cup-step.win { border-top: 2px solid var(--green); }
+  .cup-step.loss { border-top: 2px solid var(--red); }
+
+  .cup-round {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .cup-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--white);
+  }
+  .cup-opponent {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* CLASSEMENT */
+  .table-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 40px 40px 40px 40px 40px 40px 40px 50px;
+    gap: 8px;
+    padding: 10px 16px;
+    align-items: center;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+  .table-row:hover { background: rgba(255,255,255,0.03); }
+  .table-row.highlight {
+    background: rgba(232,184,75,0.08);
+    border-left: 3px solid var(--gold);
+  }
+  .table-row.header {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    background: none;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    text-transform: uppercase;
+  }
+  .table-rank { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: var(--muted); }
+  .table-rank.top { color: var(--gold); }
+  .table-team { font-weight: 600; }
+  .table-pts { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); }
+  .table-num { text-align: center; color: var(--muted); }
+  .promo-zone { background: rgba(75,232,120,0.04); }
+  .releg-zone { background: rgba(232,75,75,0.04); }
+
+  /* PLAYOFF BANNER */
+  .playoff-banner {
+    background: linear-gradient(135deg, rgba(13,36,97,0.8), rgba(26,58,138,0.4));
+    border: 1px solid rgba(232,184,75,0.3);
+    padding: 30px 40px;
+    margin-bottom: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .playoff-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .playoff-detail {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .playoff-scores {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .playoff-match {
+    text-align: center;
+  }
+  .playoff-score-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px;
+    line-height: 1;
+  }
+  .playoff-score-num.w { color: var(--green); }
+  .playoff-score-num.l { color: var(--red); }
+  .playoff-leg {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .playoff-vs {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    color: var(--muted);
+  }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 40px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-number">3</div>
+  <div class="season-label">Bilan de saison · Football Manager 26</div>
+  <div class="club-name">La Berrichonne<br><span>de Châteauroux</span></div>
+  <div class="division-tag">National · Saison 2025 / 26</div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num">3<sup>e</sup></div>
+      <div class="label">Position finale</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <div class="num">59</div>
+      <div class="label">Points</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <div class="num">61</div>
+      <div class="label">Buts marqués</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="hero-stat">
+      <div class="num">32</div>
+      <div class="label">Matchs joués</div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- RESULTS DOTS -->
+  <div class="results-section reveal">
+    <div class="section-title">Parcours en championnat</div>
+    <div class="results-grid" id="results-grid"></div>
+    <div class="results-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Victoire</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--draw)"></div> Nul</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div> Défaite</div>
+    </div>
+  </div>
+
+  <!-- BIG STATS -->
+  <div class="stats-row reveal">
+    <div class="stat-card">
+      <div class="big positive">17</div>
+      <div class="sub">Victoires</div>
+    </div>
+    <div class="stat-card">
+      <div class="big draw" style="color:var(--gold)">8</div>
+      <div class="sub">Nuls</div>
+    </div>
+    <div class="stat-card">
+      <div class="big negative">7</div>
+      <div class="sub">Défaites</div>
+    </div>
+    <div class="stat-card">
+      <div class="big">61<span style="font-size:24px;color:var(--muted)"> BP</span></div>
+      <div class="sub">Buts pour</div>
+    </div>
+    <div class="stat-card">
+      <div class="big positive">+22</div>
+      <div class="sub">Diff. de buts</div>
+    </div>
+  </div>
+
+  <!-- PERFORMERS -->
+  <div class="two-col reveal">
+    <div>
+      <div class="section-title">Meilleurs buteurs</div>
+      <div class="performer">
+        <div class="performer-rank">1</div>
+        <div class="performer-info">
+          <div class="performer-name">Corentin Jean</div>
+          <div class="performer-detail">Buteur · Français · 30 ans</div>
+        </div>
+        <div>
+          <div class="performer-value">18</div>
+          <div class="performer-unit">BUTS</div>
+        </div>
+      </div>
+      <div class="performer">
+        <div class="performer-rank">2</div>
+        <div class="performer-info">
+          <div class="performer-name">David Gomis</div>
+          <div class="performer-detail">Ailier gauche · Bissau-Guinéen · 33 ans</div>
+        </div>
+        <div>
+          <div class="performer-value">13</div>
+          <div class="performer-unit">BUTS</div>
+        </div>
+      </div>
+      <div class="performer">
+        <div class="performer-rank">3</div>
+        <div class="performer-info">
+          <div class="performer-name">Schurrle</div>
+          <div class="performer-detail">Milieu central · Portugais · 24 ans</div>
+        </div>
+        <div>
+          <div class="performer-value">7</div>
+          <div class="performer-unit">BUTS</div>
+        </div>
+      </div>
+
+      <div style="margin-top:40px">
+        <div class="section-title">Meilleures notes</div>
+        <div class="performer">
+          <div class="performer-rank">1</div>
+          <div class="performer-info">
+            <div class="performer-name">Schurrle</div>
+            <div class="performer-detail">Milieu central · 24 ans</div>
+          </div>
+          <div>
+            <div class="performer-value">7.32</div>
+            <div class="performer-unit">NOTE MOY.</div>
+          </div>
+        </div>
+        <div class="performer">
+          <div class="performer-rank">2</div>
+          <div class="performer-info">
+            <div class="performer-name">Corentin Jean</div>
+            <div class="performer-detail">Buteur · 30 ans</div>
+          </div>
+          <div>
+            <div class="performer-value">7.13</div>
+            <div class="performer-unit">NOTE MOY.</div>
+          </div>
+        </div>
+        <div class="performer">
+          <div class="performer-rank">3</div>
+          <div class="performer-info">
+            <div class="performer-name">David Gomis</div>
+            <div class="performer-detail">Ailier gauche · 33 ans</div>
+          </div>
+          <div>
+            <div class="performer-value">7.04</div>
+            <div class="performer-unit">NOTE MOY.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Meilleurs passeurs décisifs</div>
+      <div class="performer">
+        <div class="performer-rank">1</div>
+        <div class="performer-info">
+          <div class="performer-name">Schurrle</div>
+          <div class="performer-detail">Milieu central · Portugais · 24 ans</div>
+        </div>
+        <div>
+          <div class="performer-value">15</div>
+          <div class="performer-unit">PASSES D.</div>
+        </div>
+      </div>
+      <div class="performer">
+        <div class="performer-rank">2</div>
+        <div class="performer-info">
+          <div class="performer-name">Tony Mendy</div>
+          <div class="performer-detail">Ailier droit · Sénégalais · 19 ans · Prêt Auxerre</div>
+        </div>
+        <div>
+          <div class="performer-value">8</div>
+          <div class="performer-unit">PASSES D.</div>
+        </div>
+      </div>
+      <div class="performer">
+        <div class="performer-rank">3</div>
+        <div class="performer-info">
+          <div class="performer-name">Corentin Jean · Gomis · Djaha</div>
+          <div class="performer-detail">Ex-aequo</div>
+        </div>
+        <div>
+          <div class="performer-value">6</div>
+          <div class="performer-unit">PASSES D.</div>
+        </div>
+      </div>
+
+      <!-- TRANSFERS -->
+      <div style="margin-top:40px">
+        <div class="section-title">Mercato (arrivées)</div>
+        <div class="transfer-row">
+          <div class="transfer-badge badge-free">LIBRE</div>
+          <div class="transfer-name">Schurrle</div>
+          <div class="transfer-from">Libre de contrat<br><span style="font-size:10px;color:var(--muted)">Juil. 2025</span></div>
+        </div>
+        <div class="transfer-row">
+          <div class="transfer-badge badge-free">LIBRE</div>
+          <div class="transfer-name">Quentin Bena</div>
+          <div class="transfer-from">Botev Vraca<br><span style="font-size:10px;color:var(--muted)">Juil. 2025</span></div>
+        </div>
+        <div class="transfer-row">
+          <div class="transfer-badge badge-loan">PRÊT</div>
+          <div class="transfer-name">Tony Mendy</div>
+          <div class="transfer-from">Auxerre<br><span style="font-size:10px;color:var(--muted)">Sept. 2025</span></div>
+        </div>
+        <div class="transfer-row">
+          <div class="transfer-badge badge-loan">PRÊT</div>
+          <div class="transfer-name">Gnangoro Bouare</div>
+          <div class="transfer-from">Real Betis<br><span style="font-size:10px;color:var(--muted)">Fév. 2026</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUPE DE FRANCE -->
+  <div class="reveal">
+    <div class="section-title">Coupe de France</div>
+    <div class="cup-journey">
+      <div class="cup-step win">
+        <div class="cup-round">6e Tour</div>
+        <div class="cup-score" style="color:var(--green)">1 – 2</div>
+        <div class="cup-opponent">SO Châtellerault (E)</div>
+      </div>
+      <div class="cup-step win">
+        <div class="cup-round">7e Tour</div>
+        <div class="cup-score" style="color:var(--green)">p2 – 2</div>
+        <div class="cup-opponent">Grenoble (D)</div>
+      </div>
+      <div class="cup-step win">
+        <div class="cup-round">8e Tour</div>
+        <div class="cup-score" style="color:var(--green)">0 – 2</div>
+        <div class="cup-opponent">Besançon Foot (E)</div>
+      </div>
+      <div class="cup-step loss">
+        <div class="cup-round">9e Tour</div>
+        <div class="cup-score" style="color:var(--red)">1 – 2</div>
+        <div class="cup-opponent">Angoulême CF (D) — Élim.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYOFFS LIGUE 2 -->
+  <div class="playoff-banner reveal">
+    <div>
+      <div class="playoff-title">Barrages de montée · Ligue 2</div>
+      <div class="playoff-detail">Adversaire : Laval · Éliminé au tour de barrage</div>
+    </div>
+    <div class="playoff-scores">
+      <div class="playoff-match">
+        <div class="playoff-score-num w">3 – 2</div>
+        <div class="playoff-leg">Match Aller (D)</div>
+      </div>
+      <div class="playoff-vs">VS</div>
+      <div class="playoff-match">
+        <div class="playoff-score-num l">e1 – 0</div>
+        <div class="playoff-leg">Match Retour (E) · Prol.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSEMENT -->
+  <div class="reveal">
+    <div class="section-title">Classement final · National 2025/26</div>
+    <div class="table-row header">
+      <div></div>
+      <div>Équipe</div>
+      <div style="text-align:center">J</div>
+      <div style="text-align:center">G</div>
+      <div style="text-align:center">N</div>
+      <div style="text-align:center">P</div>
+      <div style="text-align:center">BP</div>
+      <div style="text-align:center">BC</div>
+      <div style="text-align:center">DB</div>
+      <div style="text-align:center">Pts</div>
+    </div>
+
+    <div id="table-body"></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <span>La Berrichonne de Châteauroux</span>
+  <span>Football Manager 26 · Saison 2025 / 26</span>
+</div>
+
+<script>
+// Match results (National only, chronological)
+const matches = [
+  { r:'W', tip:'FC Rouen (D) 4-1' },
+  { r:'D', tip:'Stade Briochin (E) 1-1' },
+  { r:'W', tip:'Paris 13 Atlético (D) 4-1' },
+  { r:'D', tip:'Caen (D) 1-1' },
+  { r:'W', tip:'Dijon (E) 1-3' },
+  { r:'D', tip:'FC Fleury 91 (E) 2-2' },
+  { r:'L', tip:'Sochaux (D) 0-2' },
+  { r:'D', tip:'Concarneau (E) 1-1' },
+  { r:'W', tip:'Quevilly-Rouen (D) 3-1' },
+  { r:'L', tip:'Villefranche Beauj. (E) 2-3' },
+  { r:'L', tip:'Valenciennes (D) 0-1' },
+  { r:'D', tip:'Le Puy Foot 43 (E) 2-2' },
+  { r:'W', tip:'FC Versailles 78 (D) 3-0' },
+  { r:'L', tip:'Orléans (E) 0-1' },
+  { r:'W', tip:'Bourg-Péronnas (D) 6-1' },
+  { r:'D', tip:'SC Aubagne Air Bel (E) 2-2' },
+  { r:'W', tip:'FC Rouen (E) 3-0' },
+  { r:'L', tip:'Paris 13 Atlético (E) 1-3' },
+  { r:'W', tip:'FC Fleury 91 (D) 4-3' },
+  { r:'W', tip:'Caen (E) 1-0' },
+  { r:'W', tip:'Dijon (D) 1-0' },
+  { r:'D', tip:'Sochaux (E) 1-1' },
+  { r:'W', tip:'Concarneau (D) 2-1' },
+  { r:'L', tip:'Quevilly-Rouen (E) 1-2' },
+  { r:'W', tip:'Villefranche Beauj. (D) 2-0' },
+  { r:'W', tip:'Valenciennes (E) 1-0' },
+  { r:'W', tip:'Le Puy Foot 43 (D) 2-1' },
+  { r:'L', tip:'FC Versailles 78 (E) 2-1' },
+  { r:'D', tip:'Orléans (D) 2-2' },
+  { r:'L', tip:'Bourg-Péronnas (E) 1-2' },
+  { r:'L', tip:'SC Aubagne Air Bel (D) 1-2' },
+  { r:'W', tip:'Stade Briochin (D) 2-0' },
+];
+
+const grid = document.getElementById('results-grid');
+matches.forEach((m, i) => {
+  const d = document.createElement('div');
+  d.className = 'result-dot ' + (m.r==='W'?'win':m.r==='D'?'draw':'loss');
+  d.setAttribute('data-tip', `J${i+1} · ${m.tip}`);
+  grid.appendChild(d);
+});
+
+// Table data
+const tableData = [
+  { pos:1, team:'FC Rouen', j:32, g:19, n:7, l:6, bp:54, bc:31, db:23, pts:64, zone:'promo' },
+  { pos:2, team:'Valenciennes', j:32, g:18, n:8, l:6, bp:42, bc:26, db:16, pts:62, zone:'promo' },
+  { pos:3, team:'Châteauroux', j:32, g:17, n:8, l:7, bp:61, bc:39, db:22, pts:59, zone:'', highlight:true },
+  { pos:4, team:'Orléans', j:32, g:15, n:9, l:8, bp:41, bc:31, db:10, pts:54 },
+  { pos:5, team:'Sochaux', j:32, g:12, n:14, l:6, bp:47, bc:34, db:13, pts:50 },
+  { pos:6, team:'FC Versailles 78', j:32, g:13, n:9, l:10, bp:32, bc:30, db:2, pts:48 },
+  { pos:7, team:'Paris 13 Atlético', j:32, g:13, n:9, l:10, bp:39, bc:39, db:0, pts:48 },
+  { pos:8, team:'FC Fleury 91', j:32, g:12, n:12, l:8, bp:37, bc:36, db:1, pts:48 },
+  { pos:9, team:'Le Puy Foot 43', j:32, g:13, n:8, l:11, bp:45, bc:37, db:8, pts:47 },
+  { pos:10, team:'Caen', j:32, g:11, n:7, l:14, bp:44, bc:48, db:-4, pts:40 },
+  { pos:11, team:'Villefranche Beau.', j:32, g:10, n:10, l:12, bp:38, bc:36, db:2, pts:40 },
+  { pos:12, team:'SC Aubagne Air Bel', j:32, g:10, n:9, l:13, bp:38, bc:37, db:1, pts:39 },
+  { pos:13, team:'Bourg-Péronnas', j:32, g:8, n:11, l:13, bp:35, bc:44, db:-9, pts:35 },
+  { pos:14, team:'Concarneau', j:32, g:7, n:10, l:15, bp:37, bc:49, db:-12, pts:31 },
+  { pos:15, team:'Dijon', j:32, g:7, n:9, l:16, bp:34, bc:48, db:-14, pts:30, zone:'releg' },
+  { pos:16, team:'Stade Briochin', j:32, g:6, n:7, l:19, bp:24, bc:58, db:-34, pts:25, zone:'releg' },
+  { pos:17, team:'Quevilly-Rouen', j:32, g:3, n:9, l:20, bp:22, bc:47, db:-25, pts:18, zone:'releg' },
+];
+
+const tbody = document.getElementById('table-body');
+tableData.forEach(row => {
+  const div = document.createElement('div');
+  div.className = 'table-row' + (row.highlight ? ' highlight' : '') + (row.zone==='promo' ? ' promo-zone' : '') + (row.zone==='releg' ? ' releg-zone' : '');
+  const dbStr = row.db > 0 ? '+'+row.db : row.db;
+  div.innerHTML = `
+    <div class="table-rank ${row.pos<=2?'top':''}">${row.pos}</div>
+    <div class="table-team">${row.team}</div>
+    <div class="table-num">${row.j}</div>
+    <div class="table-num">${row.g}</div>
+    <div class="table-num">${row.n}</div>
+    <div class="table-num">${row.l}</div>
+    <div class="table-num">${row.bp}</div>
+    <div class="table-num">${row.bc}</div>
+    <div class="table-num">${dbStr}</div>
+    <div class="table-pts">${row.pts}</div>
+  `;
+  tbody.appendChild(div);
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }});
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
